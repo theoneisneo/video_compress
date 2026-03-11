@@ -16,10 +16,10 @@ MODE = "TRAINING"
 NV_CARD = "3090"
 
 # [路徑設定]
-# SRC_ROOT: 原始檔案所在的根目錄 (腳本目前設定為它自己所在的目錄)
-# DEST_ROOT: 轉檔後要輸出的目標硬碟/資料夾 (請修改為你的實際路徑)
-SRC_ROOT = "E:\\rh_videos"
-DEST_ROOT = "F:\\rh_videos"
+# SRC_PATH: 原始檔案所在的根目錄 (腳本目前設定為它自己所在的目錄)
+# DEST_PATH: 轉檔後要輸出的目標硬碟/資料夾 (請修改為你的實際路徑)
+SRC_PATH = "E:\\rh_videos"
+DEST_PATH = "F:\\rh_videos"
 
 # [硬碟安全] 目標硬碟最小剩餘空間 (MB)
 MIN_SPACE_MB = 10240
@@ -37,8 +37,8 @@ CQ_SETTINGS = {"TRAINING": {"4K": 25, "HD": 22}, "DASHCAM": {"4K": 25, "HD": 21}
 
 def check_dependencies():
     print(f"[系統] 初始化 ({MODE} 模式)...")
-    print(f"[來源目錄] {SRC_ROOT}")
-    print(f"[輸出目錄] {DEST_ROOT}")
+    print(f"[來源目錄] {SRC_PATH}")
+    print(f"[輸出目錄] {DEST_PATH}")
     print("-" * 60)
 
     if not shutil.which("ffmpeg"):
@@ -51,7 +51,7 @@ def check_dependencies():
         sys.exit(1)
 
     # 日誌檔名依據 MODE 變更
-    log_file = os.path.join(SRC_ROOT, f"compress_log_{MODE.lower()}.csv")
+    log_file = os.path.join(SRC_PATH, f"compress_log_{MODE.lower()}.csv")
 
     # 確保日誌檔有標題
     if not os.path.exists(log_file):
@@ -134,7 +134,7 @@ def main():
     processed_count = 0
 
     # 遞迴掃描所有檔案
-    for root, dirs, files in os.walk(SRC_ROOT):
+    for root, dirs, files in os.walk(SRC_PATH):
         for file in files:
             if not file.lower().endswith(".mp4"):
                 continue
@@ -143,16 +143,16 @@ def main():
             filename_no_ext, ext = os.path.splitext(file)
 
             # [跨磁碟路徑計算]
-            # 這裡的用途是：保持 SRC_ROOT 底下的「資料夾結構」不變，完整複製一份到 DEST_ROOT
+            # 這裡的用途是：保持 SRC_PATH 底下的「資料夾結構」不變，完整複製一份到 DEST_PATH
             # 例如：
             # 來源是 E:\rh_videos\2023\vacation\v1.mp4
             # 目標就會變成 F:\rh_videos\2023\vacation\v1_..._CQ22.mp4
             # rel_dir 算出來就是 "2023\vacation"
-            rel_dir = os.path.relpath(root, SRC_ROOT)
+            rel_dir = os.path.relpath(root, SRC_PATH)
             if rel_dir == ".":
-                target_dir = DEST_ROOT
+                target_dir = DEST_PATH
             else:
-                target_dir = os.path.join(DEST_ROOT, rel_dir)
+                target_dir = os.path.join(DEST_PATH, rel_dir)
 
             os.makedirs(target_dir, exist_ok=True)
 
